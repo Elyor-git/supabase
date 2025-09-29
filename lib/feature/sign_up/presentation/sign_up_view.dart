@@ -42,7 +42,7 @@ class SignUpView extends StatelessWidget {
                   ),
                   SecondaryButton(
                     weight: double.maxFinite,
-                    onPressed: () => context.push('/login'),
+                    onPressed: () => context.pop(),
                     text: 'Login',
                   ),
                 ],

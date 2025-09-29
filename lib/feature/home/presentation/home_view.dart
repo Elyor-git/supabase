@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_test_app/core/di/injection.dart';
 import 'package:supabase_test_app/core/extensions/font_extension.dart';
@@ -7,7 +8,7 @@ import 'package:supabase_test_app/core/theme/app_theme.dart';
 import 'package:supabase_test_app/core/widgets/button.dart';
 import 'package:supabase_test_app/feature/add_job/domain/model/job/job.dart';
 import 'package:supabase_test_app/feature/home/domain/repository/home_repository.dart';
-
+import 'package:supabase_test_app/feature/home/presentation/bloc/home_bloc.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -15,46 +16,59 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repository = getIt<HomeRepository>();
-    return Scaffold(
-      backgroundColor: context.colors.secondary,
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Button(
-            onPressed: () => context.push('/add_job'),
-            text: 'Create Job Post',
+    return BlocListener<HomeBloc, HomeState>(
+      listener: (_, state) {
+        if (state.success) {
+          context.go('/login');
+        }
+      },
+      child: Scaffold(
+        backgroundColor: context.colors.secondary,
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Button(
+              onPressed: () => context.push('/add_job'),
+              text: 'Create Job Post',
+            ),
           ),
         ),
-      ),
-      appBar: AppBar(
-        backgroundColor: context.colors.secondary,
-        centerTitle: true,
-        title: 'Your jobs list'.s(16).w(TypeWeight.semiBold),
-      ),
-
-      body: StreamBuilder<List<Job>>(
-        stream: repository.loadJobs(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            return Center(child: Text("Error: ${snapshot.error}"));
-          }
-
-          final jobs = snapshot.data ?? [];
-
-          if (jobs.isEmpty) {
-            return const Center(child: Text("No jobs found"));
-          }
-
-          return SingleChildScrollView(
-            child: Column(
-              children: jobs.map((job) => _jobCard(context, job)).toList(),
+        appBar: AppBar(
+          backgroundColor: context.colors.secondary,
+          centerTitle: true,
+          title: 'Your jobs list'.s(16).w(TypeWeight.semiBold),
+          actions: [
+            IconButton(
+              onPressed: () => context.read<HomeBloc>().add(HomeEvent.logOut()),
+              icon: Icon(Icons.logout),
             ),
-          );
-        },
+          ],
+        ),
+
+        body: StreamBuilder<List<Job>>(
+          stream: repository.loadJobs(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            if (snapshot.hasError) {
+              return Center(child: Text("Error: ${snapshot.error}"));
+            }
+
+            final jobs = snapshot.data ?? [];
+
+            if (jobs.isEmpty) {
+              return const Center(child: Text("No jobs found"));
+            }
+
+            return SingleChildScrollView(
+              child: Column(
+                children: jobs.map((job) => _jobCard(context, job)).toList(),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

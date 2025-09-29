@@ -6,8 +6,6 @@ import 'package:supabase_test_app/feature/add_job/domain/model/create_job_model/
 import 'package:supabase_test_app/feature/add_job/domain/model/enums/create_job_enums.dart';
 import 'package:supabase_test_app/feature/add_job/domain/repository/add_job_repository.dart';
 
-
-
 part 'add_job_bloc.freezed.dart';
 part 'add_job_event.dart';
 part 'add_job_state.dart';
@@ -38,6 +36,7 @@ class AddJobBloc extends Bloc<AddJobEvent, AddJobState> {
         emit(state.copyWith(success: true, errorMessage: 'Job created'));
       },
       (failure) {
+        print(failure.message);
         emit(state.copyWith(errorMessage: failure.message));
       },
     );

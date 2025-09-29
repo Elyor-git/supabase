@@ -7,7 +7,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:supabase_test_app/core/di/injection.config.dart';
 import 'package:supabase_test_app/core/router/go_router.dart';
 
-
 final getIt = GetIt.instance;
 
 @InjectableInit()
