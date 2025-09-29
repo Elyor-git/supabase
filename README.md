@@ -1,4 +1,4 @@
-# supabase
+# supabase_test_app
 
 Test project
 
